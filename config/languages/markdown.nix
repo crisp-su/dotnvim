@@ -1,7 +1,10 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 {
   extraPackagesAfter = with pkgs; [
+    oxfmt
+    deno
+    prettierd
     mdformat
   ];
 
@@ -10,8 +13,11 @@
     packageFallback = true;
   };
 
-  plugins.conform-nvim.settings.formatters_by_ft.markdown = [
-    "mdformat"
-    "injected"
-  ];
+  plugins.conform-nvim.settings.formatters_by_ft.markdown = lib.nixvim.mkRaw /* lua */ ''
+    function()
+      local picked = Utils.formatter.pick({ 'oxfmt', 'deno_fmt', 'prettierd', 'mdformat' })
+      table.insert(picked, 'injected')
+      return picked
+    end
+  '';
 }
